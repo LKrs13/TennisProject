@@ -1,13 +1,24 @@
-# Tennis Shot Detection System
+# Tennis Analysis Project with Shot Detection
 
-A computer vision system for detecting shot events in tennis videos based on ball trajectory analysis.
+A comprehensive tennis analysis system using deep learning and machine learning, now with integrated shot detection capabilities.
 
 ## Overview
 
-This system implements a sophisticated shot detection algorithm that analyzes ball position data from tennis match videos to identify the exact moments when players hit the ball. The detection is based on kinematic analysis of the ball's motion, specifically looking for characteristic patterns in jerk (rate of change of acceleration) and velocity direction changes.
+This project combines multiple computer vision techniques for comprehensive tennis match analysis:
+- **Ball Detection**: TrackNet for detecting tennis ball position in each frame
+- **Court Detection**: Neural network for detecting 14 key points of the tennis court
+- **Bounce Detection**: CatBoostRegressor for predicting ball bounces based on trajectory
+- **Person Detection**: Player tracking and positioning
+- **Shot Detection**: Kinematic analysis to detect the exact moments when players hit the ball
 
 ## Key Features
 
+### Full Pipeline
+- **Multi-scene Processing**: Automatically detects and processes different scenes in the video
+- **Court Minimap**: Real-time visualization of ball, player, and shot positions on court diagram
+- **Integrated Analysis**: Combines ball tracking, court detection, player tracking, bounce detection, and shot detection
+
+### Shot Detection Module
 - **Noise Reduction**: Implements both Savitzky-Golay and 1-euro filters for trajectory smoothing
 - **Kinematic Analysis**: Calculates velocity, acceleration, and jerk from ball positions
 - **Shot Detection**: Identifies shots based on jerk spikes and direction changes
@@ -23,27 +34,37 @@ pip install -r requirements.txt
 
 ## Usage
 
-### Basic Usage
+### Main Pipeline Usage
 
 ```bash
-# Process a video with ball position data
+# Basic usage without shot detection
+python main.py --path_input_video input.mp4 \
+               --path_output_video output.mp4 \
+               --path_ball_track_model path/to/tracknet_model.pth \
+               --path_court_model path/to/court_model.pth \
+               --path_bounce_model path/to/bounce_model.pkl
+
+# With shot detection enabled
+python main.py --path_input_video input.mp4 \
+               --path_output_video output.mp4 \
+               --path_ball_track_model path/to/tracknet_model.pth \
+               --path_court_model path/to/court_model.pth \
+               --path_bounce_model path/to/bounce_model.pkl \
+               --enable_shot_detection \
+               --shot_detection_sensitivity 3.0
+```
+
+### Standalone Shot Detection
+
+```bash
+# Process a video with existing ball position data
 python example_usage.py --video input.mp4 --positions ball_positions.csv --output output_with_shots.mp4
 
 # Run demo with synthetic data
 python example_usage.py --demo
-```
 
-### Advanced Options
-
-```bash
-# Use 1-euro filter instead of Savitzky-Golay
-python example_usage.py --video input.mp4 --positions positions.json --use-1euro
-
-# Save detected shot events
-python example_usage.py --video input.mp4 --positions positions.csv --save-events shots.json
-
-# Specify custom frame rate
-python example_usage.py --video input.mp4 --positions positions.csv --fps 60
+# Use 1-euro filter and save shot events
+python example_usage.py --video input.mp4 --positions positions.json --use-1euro --save-events shots.json
 ```
 
 ### Python API
@@ -89,9 +110,9 @@ frame,x,y
 }
 ```
 
-## Algorithm Details
+## Shot Detection Algorithm
 
-The shot detection algorithm follows these steps:
+The integrated shot detection module follows these steps:
 
 1. **Data Preparation**
    - Timestamp alignment based on video FPS
@@ -117,13 +138,28 @@ The shot detection algorithm follows these steps:
 
 ## Output
 
-The system generates:
+The main pipeline generates:
+- **Annotated Video** with:
+  - Ball trajectory tracking (green circle and trace)
+  - Court keypoints (red dots)
+  - Player bounding boxes (blue rectangles)
+  - Bounce indicators (yellow circles on minimap)
+  - Shot event markers (star-shaped indicators in red/blue)
+  - Court minimap showing real-time positions
+- **Console Output** with detection statistics and shot event details
+
+For standalone shot detection:
 - Video with shot event markers (star-shaped indicators)
 - JSON/CSV file with detailed shot event data
 - Console output with shot timestamps and player side
 
 ## Customization
 
+### Command Line Parameters
+- `--enable_shot_detection`: Enable shot detection in the main pipeline
+- `--shot_detection_sensitivity`: Adjust detection sensitivity (default: 3.0)
+
+### Shot Detector Parameters
 Key parameters can be adjusted in `ShotDetector`:
 - `jerk_threshold_sigma`: Sensitivity of shot detection (default: 3.0)
 - `min_hit_interval_ms`: Minimum time between shots (default: 100.0)
@@ -137,12 +173,27 @@ Key parameters can be adjusted in `ShotDetector`:
 - May miss very soft shots with minimal acceleration
 - Side detection is simplified (based on x-position)
 
+## Dependencies
+
+- PyTorch for neural network models
+- OpenCV for video processing
+- NumPy, SciPy, Pandas for data processing
+- CatBoost for bounce detection
+
+## Model Weights
+
+To run the full pipeline, you'll need:
+- TrackNet weights for ball detection: [Available here](https://github.com/yastrebksv/TrackNet)
+- Court detection model weights: [Available here](https://github.com/yastrebksv/TennisCourtDetector)
+- Bounce detection model: [Available here](https://drive.google.com/file/d/1Eo5HDnAQE8y_FbOftKZ8pjiojwuy2BmJ/view?usp=drive_link)
+
 ## Future Improvements
 
 - Integration with real-time ball tracking systems
 - Machine learning refinement of detection thresholds
 - Player-specific shot detection models
 - 3D trajectory analysis for better accuracy
+- Shot type classification (forehand, backhand, serve, volley)
 
    
 
